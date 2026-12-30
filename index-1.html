@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light">
+    <title>Ludo Board</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Overlay 1: Bot vs Pass & Play -->
+<div id="overlay-step-mode" class="overlay-backdrop">
+    <div class="overlay-card">
+        <h1 class="overlay-title">LUDO</h1>
+        <p class="overlay-subtitle">Choose game mode</p>
+        <div class="mode-grid">
+            <button type="button" id="btn-mode-bot" class="mode-option">
+                <canvas class="avatar-canvas" id="icon-mode-bot" width="64" height="64"></canvas>
+                <span class="mode-name">Play vs Bots</span>
+                <span class="mode-desc">Anna, Joe &amp; Ravi</span>
+            </button>
+            <button type="button" id="btn-mode-pvp" class="mode-option">
+                <canvas class="avatar-canvas" id="icon-mode-pvp" width="64" height="64"></canvas>
+                <span class="mode-name">Pass &amp; Play</span>
+                <span class="mode-desc">Play with Friends</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Overlay 2: 2 Players vs 4 Players -->
+<div id="overlay-step-count" class="overlay-backdrop hidden">
+    <div class="overlay-card">
+        <h1 class="overlay-title">Players</h1>
+        <p id="count-subtitle" class="overlay-subtitle">Choose how many players</p>
+        <div class="mode-grid">
+            <button type="button" id="btn-count-2" class="mode-option">
+                <canvas class="avatar-canvas" id="icon-count-2" width="64" height="64"></canvas>
+                <span class="mode-name">2 Players</span>
+                <span id="count-2-desc" class="mode-desc">Yellow vs Blue</span>
+            </button>
+            <button type="button" id="btn-count-4" class="mode-option">
+                <canvas class="avatar-canvas" id="icon-count-4" width="64" height="64"></canvas>
+                <span class="mode-name">4 Players</span>
+                <span id="count-4-desc" class="mode-desc">You vs Anna, Ravi &amp; Joe</span>
+            </button>
+        </div>
+        <button type="button" id="btn-back-to-mode" class="overlay-back-btn">← Back</button>
+    </div>
+</div>
+
+<!-- Overlay 3: Bot Picker (Play vs Bots + 2 Players) -->
+<div id="overlay-step-bot" class="overlay-backdrop hidden">
+    <div class="overlay-card">
+        <h1 class="overlay-title">Choose Bot</h1>
+        <p class="overlay-subtitle">Pick your 2-player opponent</p>
+        <div class="mode-grid bot-grid-3">
+            <button type="button" class="mode-option bot-pick-btn" data-bot="anna">
+                <canvas class="avatar-canvas" id="icon-anna" width="64" height="64"></canvas>
+                <span class="mode-name">Anna</span>
+                <span class="mode-desc">Random • Cuts &amp; Saves</span>
+            </button>
+            <button type="button" class="mode-option bot-pick-btn" data-bot="joe">
+                <canvas class="avatar-canvas" id="icon-joe" width="64" height="64"></canvas>
+                <span class="mode-name">Joe</span>
+                <span class="mode-desc">Tactical &amp; Strategic</span>
+            </button>
+            <button type="button" class="mode-option bot-pick-btn" data-bot="ravi">
+                <canvas class="avatar-canvas" id="icon-ravi" width="64" height="64"></canvas>
+                <span class="mode-name">Ravi</span>
+                <span class="mode-desc">4-Ply • Witty &amp; Clever</span>
+            </button>
+        </div>
+        <button type="button" id="btn-back-to-count" class="overlay-back-btn">← Back</button>
+    </div>
+</div>
+
+<!-- Win Overlay -->
+<div id="win-overlay" class="overlay-backdrop hidden">
+    <div class="overlay-card win-card">
+        <div id="win-badge" class="win-badge">🏆</div>
+        <h2 id="win-title" class="overlay-title">Winner!</h2>
+        <p id="win-subtitle" class="overlay-subtitle"></p>
+        <div class="win-actions">
+            <button type="button" id="playAgainBtn" class="action-btn primary-btn">Play Again</button>
+            <button type="button" id="changeModeBtn" class="action-btn secondary-btn">Change Mode</button>
+        </div>
+    </div>
+</div>
+
+<div class="app-shell">
+    <!-- Top Compact Controls -->
+    <header class="top-bar">
+        <button type="button" id="menuBtn" class="tool-btn" title="Change Mode">☰ Mode</button>
+        <div id="status-pill" class="status-pill">Your Turn</div>
+        <div class="audio-control-wrap" id="audio-control-wrap">
+            <button type="button" id="audioBtn" class="tool-btn" aria-expanded="false" aria-controls="audio-panel" title="Audio Settings">♪ Sound</button>
+            <div id="audio-panel" class="audio-panel hidden" role="dialog" aria-label="Audio Volume Controls">
+                <div class="audio-row">
+                    <div class="audio-row-head">
+                        <button type="button" id="music-mute-btn" class="audio-mute-btn" role="switch" aria-checked="true" title="Toggle Background Music">🎵</button>
+                        <label for="music-vol-slider" class="audio-label">Background Music</label>
+                        <span id="music-vol-pct" class="audio-pct">45%</span>
+                    </div>
+                    <input type="range" id="music-vol-slider" class="audio-slider" min="0" max="100" step="1" value="45">
+                </div>
+                <div class="audio-row">
+                    <div class="audio-row-head">
+                        <button type="button" id="sfx-mute-btn" class="audio-mute-btn" role="switch" aria-checked="true" title="Toggle Game Sounds">🔊</button>
+                        <label for="sfx-vol-slider" class="audio-label">Game Sounds</label>
+                        <span id="sfx-vol-pct" class="audio-pct">75%</span>
+                    </div>
+                    <input type="range" id="sfx-vol-slider" class="audio-slider" min="0" max="100" step="1" value="75">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top Player Docks (Red left, Blue right in 4P; Blue only in 2P) -->
+    <div class="docks-row mode-2p" id="docks-top">
+        <!-- Red Dock -->
+        <div class="player-dock dock-red hidden" id="dock-red">
+            <div class="chat-bubble chat-top hidden" id="chat-bubble-red"></div>
+            <div class="reaction-pop" id="reaction-pop-red"></div>
+            <div class="player-meta">
+                <div class="avatar-wrap" id="avatar-wrap-red">
+                    <canvas class="dock-avatar hidden" id="dock-avatar-red" width="38" height="38"></canvas>
+                    <div class="color-badge-icon badge-red" id="dock-badge-red">🔴</div>
+                </div>
+                <div class="player-labels">
+                    <span class="player-name" id="name-red">Red</span>
+                    <span class="player-tag" id="tag-red">🔴 Red</span>
+                </div>
+            </div>
+            <div class="dice-controls">
+                <div id="dice-container-red" class="dice-stage"></div>
+                <button type="button" id="playButton-red" class="roll-btn roll-red">Play</button>
+            </div>
+        </div>
+
+        <!-- Blue Dock -->
+        <div class="player-dock dock-blue" id="dock-blue">
+            <div class="chat-bubble chat-top hidden" id="chat-bubble-blue"></div>
+            <div class="reaction-pop" id="reaction-pop-blue"></div>
+            <div class="player-meta">
+                <div class="avatar-wrap" id="avatar-wrap-blue">
+                    <canvas class="dock-avatar hidden" id="dock-avatar-blue" width="38" height="38"></canvas>
+                    <div class="color-badge-icon badge-blue" id="dock-badge-blue">🔵</div>
+                    <svg class="think-ring" viewBox="0 0 44 44" aria-hidden="true">
+                        <circle class="think-ring-track" cx="22" cy="22" r="20"></circle>
+                        <circle class="think-ring-fill" cx="22" cy="22" r="20"></circle>
+                    </svg>
+                </div>
+                <div class="player-labels">
+                    <div class="player-name-row">
+                        <span class="player-name" id="name-blue">Blue</span>
+                        <span class="thinking-badge" id="blue-thinking-badge" aria-live="polite">
+                            <svg class="think-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3C7.03 3 3 6.58 3 11c0 2.02.84 3.87 2.24 5.27L4 20l4.38-1.46c1.12.3 2.34.46 3.62.46 4.97 0 9-3.58 9-8s-4.03-8-9-8z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <circle class="t-dot t-dot-1" cx="8.5" cy="11" r="1.4" fill="currentColor"/>
+                                <circle class="t-dot t-dot-2" cx="12" cy="11" r="1.4" fill="currentColor"/>
+                                <circle class="t-dot t-dot-3" cx="15.5" cy="11" r="1.4" fill="currentColor"/>
+                            </svg>
+                            <span>Thinking</span>
+                        </span>
+                    </div>
+                    <span class="player-tag" id="tag-blue">🔵 Blue</span>
+                </div>
+            </div>
+            <div class="dice-controls">
+                <div id="dice-container-blue" class="dice-stage"></div>
+                <button type="button" id="playButton-blue" class="roll-btn roll-blue">Play</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 15x15 Ludo Board -->
+    <main class="board-wrapper">
+        <div class="ludo-board" id="ludo-board">
+            <!-- First Grid: 15x6 with Red (left) and Blue (right) Home Bases -->
+            <div class="grid-container grid-container-15x6">
+                <div class="grid-item large-grid-left-6x6 home-base-red" id="home-base-red">
+                    <div class="home-base-inner">
+                        <div class="home-slot"><div class="piece-slot" data-color="red">🔴</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="red">🔴</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="red">🔴</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="red">🔴</div></div>
+                    </div>
+                </div>
+
+                <div class="grid-item b50 y24"></div>
+                <div class="grid-item b51 y25"></div>
+                <div class="grid-item y26"></div>
+                <div class="grid-item b49 y23"></div>
+                <div class="grid-item cell-blue b52"></div>
+                <div class="grid-item cell-blue star-cell b1 y27"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item star-cell b48 y22"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item cell-blue b53"></div>
+                <div class="grid-item b2 y28"></div>
+                <div class="grid-item b47 y21"></div>
+                <div class="grid-item cell-blue b54"></div>
+                <div class="grid-item b3 y29"></div>
+                <div class="grid-item b46 y20"></div>
+                <div class="grid-item cell-blue b55"></div>
+                <div class="grid-item b4 y30"></div>
+                <div class="grid-item b45 y19"></div>
+                <div class="grid-item cell-blue b56"></div>
+                <div class="grid-item b5 y31"></div>
+
+                <div class="grid-item large-grid-right-6x6 home-base-blue" id="home-base-blue">
+                    <div class="home-base-inner">
+                        <div class="home-slot"><div class="piece-slot" data-color="blue">🔵</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="blue">🔵</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="blue">🔵</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="blue">🔵</div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Second Grid: 15x3 with Red/Green Home Stretches & Center Goal -->
+            <div class="grid-container grid-container-15x3">
+                <div class="grid-item b39 y13"></div>
+                <div class="grid-item cell-red star-cell b40 y14"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item b41 y15"></div>
+                <div class="grid-item b42 y16"></div>
+                <div class="grid-item b43 y17"></div>
+                <div class="grid-item b44 y18"></div>
+
+                <div class="grid-item b6 y32"></div>
+                <div class="grid-item b7 y33"></div>
+                <div class="grid-item b8 y34"></div>
+                <div class="grid-item star-cell b9 y35"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item b10 y36"></div>
+                <div class="grid-item b11 y37"></div>
+
+                <div class="grid-item b38 y12"></div>
+                <div class="grid-item cell-red r52"></div>
+                <div class="grid-item cell-red r53"></div>
+                <div class="grid-item cell-red r54"></div>
+                <div class="grid-item cell-red r55"></div>
+                <div class="grid-item cell-red r56"></div>
+
+                <div class="grid-item large-grid-center-3x3 center-goal"></div>
+
+                <div class="grid-item cell-green g56"></div>
+                <div class="grid-item cell-green g55"></div>
+                <div class="grid-item cell-green g54"></div>
+                <div class="grid-item cell-green g53"></div>
+                <div class="grid-item cell-green g52"></div>
+                <div class="grid-item b12 y38"></div>
+
+                <div class="grid-item b37 y11"></div>
+                <div class="grid-item b36 y10"></div>
+                <div class="grid-item star-cell b35 y9"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item b34 y8"></div>
+                <div class="grid-item b33 y7"></div>
+                <div class="grid-item b32 y6"></div>
+
+                <div class="grid-item b18 y44"></div>
+                <div class="grid-item b17 y43"></div>
+                <div class="grid-item b16 y42"></div>
+                <div class="grid-item b15 y41"></div>
+                <div class="grid-item cell-green star-cell b14 y40"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item b13 y39"></div>
+            </div>
+
+            <!-- Third Grid: 15x6 with Yellow (left) and Green (right) Home Bases -->
+            <div class="grid-container grid-container-15x6">
+                <div class="grid-item large-grid-left-6x6 home-base-yellow" id="home-base-yellow">
+                    <div class="home-base-inner">
+                        <div class="home-slot"><div class="piece-slot" data-color="yellow">🟡</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="yellow">🟡</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="yellow">🟡</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="yellow">🟡</div></div>
+                    </div>
+                </div>
+
+                <div class="grid-item b31 y5"></div>
+                <div class="grid-item cell-yellow y56"></div>
+                <div class="grid-item b19 y45"></div>
+                <div class="grid-item b30 y4"></div>
+                <div class="grid-item cell-yellow y55"></div>
+                <div class="grid-item b20 y46"></div>
+                <div class="grid-item b29 y3"></div>
+                <div class="grid-item cell-yellow y54"></div>
+                <div class="grid-item b21 y47"></div>
+                <div class="grid-item b28 y2"></div>
+                <div class="grid-item cell-yellow y53"></div>
+                <div class="grid-item star-cell b22 y48"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item cell-yellow star-cell b27 y1"><canvas class="star-canvas" width="30" height="30"></canvas></div>
+                <div class="grid-item cell-yellow y52"></div>
+                <div class="grid-item b23 y49"></div>
+                <div class="grid-item b26"></div>
+                <div class="grid-item b25 y51"></div>
+                <div class="grid-item b24 y50"></div>
+
+                <div class="grid-item large-grid-right-6x6 home-base-green" id="home-base-green">
+                    <div class="home-base-inner">
+                        <div class="home-slot"><div class="piece-slot" data-color="green">🟢</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="green">🟢</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="green">🟢</div></div>
+                        <div class="home-slot"><div class="piece-slot" data-color="green">🟢</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Player Docks -->
+    <div class="docks-row mode-2p" id="docks-bottom">
+        <!-- Yellow Dock -->
+        <div class="player-dock dock-yellow" id="dock-yellow">
+            <div class="chat-bubble chat-bottom hidden" id="chat-bubble-yellow"></div>
+            <div class="reaction-pop" id="reaction-pop-yellow"></div>
+            <div class="player-meta">
+                <div class="avatar-wrap" id="avatar-wrap-yellow">
+                    <div class="color-badge-icon badge-yellow" id="dock-badge-yellow">🟡</div>
+                </div>
+                <div class="player-labels">
+                    <span class="player-name" id="name-yellow">You</span>
+                    <span class="player-tag" id="tag-yellow">🟡 Yellow</span>
+                </div>
+            </div>
+            <div class="dice-controls">
+                <div id="dice-container-yellow" class="dice-stage"></div>
+                <button type="button" id="playButton-yellow" class="roll-btn roll-yellow">Play</button>
+            </div>
+        </div>
+
+        <!-- Green Dock -->
+        <div class="player-dock dock-green hidden" id="dock-green">
+            <div class="chat-bubble chat-bottom hidden" id="chat-bubble-green"></div>
+            <div class="reaction-pop" id="reaction-pop-green"></div>
+            <div class="player-meta">
+                <div class="avatar-wrap" id="avatar-wrap-green">
+                    <canvas class="dock-avatar hidden" id="dock-avatar-green" width="38" height="38"></canvas>
+                    <div class="color-badge-icon badge-green" id="dock-badge-green">🟢</div>
+                </div>
+                <div class="player-labels">
+                    <span class="player-name" id="name-green">Green</span>
+                    <span class="player-tag" id="tag-green">🟢 Green</span>
+                </div>
+            </div>
+            <div class="dice-controls">
+                <div id="dice-container-green" class="dice-stage"></div>
+                <button type="button" id="playButton-green" class="roll-btn roll-green">Play</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Bot Chat & Reactions Bar (Visible in Bot Mode Only) -->
+    <div id="bot-chat-bar" class="bot-chat-bar hidden">
+        <div class="quick-react-row">
+            <button type="button" class="quick-react-btn" data-emoji="😆" title="Laugh">😆</button>
+            <button type="button" class="quick-react-btn" data-emoji="😂" title="LOL">😂</button>
+            <button type="button" class="quick-react-btn" data-emoji="😤" title="Salty">😤</button>
+            <button type="button" class="quick-react-btn" data-emoji="🔥" title="Fire">🔥</button>
+            <button type="button" class="quick-chat-chip" data-msg="Lucky roll!">Lucky!</button>
+            <button type="button" class="quick-chat-chip" data-msg="Watch out, I'm coming!">Watch out!</button>
+            <button type="button" class="quick-chat-chip" data-msg="Good game!">GG</button>
+        </div>
+        <div class="chat-input-row">
+            <input type="text" id="player-chat-input" class="chat-input" maxlength="60" placeholder="Taunt Ravi or chat...">
+            <button type="button" id="player-chat-send" class="chat-send-btn">Send</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modular Local Vanilla JS Scripts -->
+<script src="music.js"></script>
+<script src="avatars.js"></script>
+<script src="dice.js"></script>
+<script src="chat.js"></script>
+<script src="bots.js"></script>
+<script src="board.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
